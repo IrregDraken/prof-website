@@ -13,9 +13,10 @@ function getMuxClient() {
 async function verifyStudioEditor(request: NextRequest) {
   const authorization = request.headers.get("authorization");
   const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!token) return null;
+  const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
+  if (!token || !projectId) return null;
 
-  const response = await fetch("https://api.sanity.io/v2025-02-19/users/me", {
+  const response = await fetch("https://api.sanity.io/v2025-02-19/users/me?projectId=" + encodeURIComponent(projectId), {
     headers: { Authorization: "Bearer " + token },
     cache: "no-store"
   });
@@ -23,7 +24,7 @@ async function verifyStudioEditor(request: NextRequest) {
 
   const user = await response.json() as { id?: string; roles?: Array<string | { name?: string }> };
   const roles = (user.roles ?? []).map((role) => typeof role === "string" ? role : role.name ?? "");
-  const allowed = roles.some((role) => ["administrator", "editor", "owner"].includes(role.toLowerCase()));
+  const allowed = roles.some((role) => ["administrator", "editor", "contributor", "owner"].includes(role.toLowerCase()));
   return allowed ? user : null;
 }
 
