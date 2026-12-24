@@ -1,6 +1,6 @@
 # Content Model
 
-This document defines the initial structured content model for the owner-managed CMS. Field schemas will be implemented in Sanity after the client-owned project and access are established.
+This document describes the implemented Sanity schemas. The Sanity project itself still needs to be created under the client owner account and configured in the deployment environment.
 
 ## Shared fields
 
@@ -50,6 +50,14 @@ This document defines the initial structured content model for the owner-managed
 - transcript / captions (optional)
 - featured and status
 
+## Media Appearance
+
+- article / interview title
+- media outlet and appearance date
+- summary and original article / video URL
+- optional thumbnail (publish only with image rights)
+- draft / published / archived status
+
 ## Gallery / Album
 
 - title, slug, description
@@ -73,9 +81,16 @@ This document defines the initial structured content model for the owner-managed
 - citation text
 - subject areas / keywords
 - external landing page
-- full-text file (only where permission allows)
+- public full-text file (only after publisher / rights approval)
+- explicit public-download switch; Sanity assets are public once uploaded
 - peer-reviewed flag (only when verified)
 - status
+
+## Research Focus Area
+
+- title, short summary and full description
+- display priority
+- draft / published / archived status
 
 ## Research Project
 
@@ -96,7 +111,8 @@ This document defines the initial structured content model for the owner-managed
 - award category
 - date / year
 - description
-- evidence link or document
+- evidence link
+- no private evidence documents in public Sanity assets
 - status and verification note (internal)
 
 ## Profile / Biography
@@ -116,7 +132,7 @@ This document defines the initial structured content model for the owner-managed
 - level
 - description
 - resource type
-- downloadable asset (if authorised)
+- public downloadable asset (only after rights approval)
 - year / term
 - status
 

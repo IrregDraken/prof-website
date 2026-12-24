@@ -1,11 +1,13 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { getHomepageData } from "@/lib/sanity";
+import { ContactForm } from "@/components/contact-form";
 
 export const metadata = { title: "Contact" };
 
 export default async function ContactPage() {
   const { profile } = await getHomepageData();
+  const contactFormReady = Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_TO_EMAIL && process.env.CONTACT_FROM_EMAIL);
 
   return (
     <>
@@ -25,6 +27,10 @@ export default async function ContactPage() {
             {profile?.publicPhone ? <p className="mt-3 text-sm text-[#68736c]">Telephone: <a className="font-semibold text-[#17372c] underline underline-offset-4" href={"tel:" + profile.publicPhone}>{profile.publicPhone}</a></p> : null}
             {profile?.publicLocation ? <p className="mt-3 text-sm text-[#68736c]">Location: {profile.publicLocation}</p> : null}
             {!profile?.publicEmail && !profile?.publicPhone && !profile?.publicLocation ? <p className="mt-4 text-sm leading-7 text-[#68736c]">Approved public contact details will appear here when entered by the owner.</p> : null}
+          </div>
+          <div className="mt-16 max-w-2xl">
+            <h2 className="display mb-6 text-3xl text-[#17372c]">Send a message</h2>
+            {contactFormReady ? <ContactForm /> : <p className="text-sm leading-7 text-[#68736c]">The enquiry form will be enabled once the owner configures the email service and confirms the receiving address.</p>}
           </div>
         </section>
       </main>

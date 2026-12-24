@@ -21,6 +21,8 @@ The professor is the primary owner and publisher. He can create, edit and publis
 - Photo Albums
 - Academic Works & Publications
 - Research Projects
+- Research Focus Areas
+- Media Appearances
 - Awards & Recognition
 - Professor's Profile
 - Homepage Features
@@ -37,6 +39,11 @@ Mentorship application files must use private storage and a protected applicatio
 2. Add the professor as project owner.
 3. Configure `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`.
 4. Add MUX_TOKEN_ID and MUX_TOKEN_SECRET to the deployment environment if direct video uploads are required.
-5. Deploy the application and verify Studio authentication and the video-upload permission check.
-6. Add optional manager accounts only if requested.
-7. Configure private application storage before enabling mentorship application uploads.
+5. Configure RESEND_API_KEY, CONTACT_TO_EMAIL and CONTACT_FROM_EMAIL if the contact form should be enabled.
+6. Deploy the application and verify Studio authentication, contact delivery and the video-upload permission check.
+7. Add optional manager accounts only if requested.
+8. Configure private application storage before enabling mentorship application uploads.
+
+## Contact form
+
+The public contact form is shown only when RESEND_API_KEY, CONTACT_TO_EMAIL and CONTACT_FROM_EMAIL are configured. Verify the sender domain in Resend before enabling it. The API validates and escapes fields, checks the request origin, uses a honeypot and applies best-effort in-memory rate limiting. Add persistent rate limiting before high-volume production use.

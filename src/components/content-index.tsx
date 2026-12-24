@@ -27,7 +27,7 @@ export async function ContentIndex({ type, title, eyebrow, description, emptyMes
   const route = routeForType[type] ?? type;
 
   return (
-    <main className="min-h-screen">
+    <section className="min-h-screen">
       <section className="bg-[#f7f6f1] py-20 md:py-28">
         <div className="container">
           <p className="eyebrow">{eyebrow}</p>
@@ -72,6 +72,6 @@ export async function ContentIndex({ type, title, eyebrow, description, emptyMes
           </div>
         )}
       </section>
-    </main>
+    </section>
   );
 }

@@ -177,6 +177,32 @@ const teachingResource = defineType({
   ]
 });
 
+const researchFocus = defineType({
+  name: "researchFocus", title: "Research Focus Areas", type: "document",
+  fields: [
+    defineField({ name: "title", title: "Research area", type: "string", validation: (rule) => rule.required() }),
+    defineField({ name: "summary", title: "Short summary", type: "text", rows: 3 }),
+    defineField({ name: "description", title: "Full description", type: "text", rows: 5 }),
+    defineField({ name: "priority", title: "Display order", type: "number", initialValue: 10 }),
+    statusField
+  ],
+  preview: { select: { title: "title", subtitle: "summary" } }
+});
+
+const mediaAppearance = defineType({
+  name: "mediaAppearance", title: "Media Appearances", type: "document",
+  fields: [
+    defineField({ name: "title", title: "Article / interview title", type: "string", validation: (rule) => rule.required() }),
+    defineField({ name: "mediaOutlet", title: "Media outlet", type: "string", validation: (rule) => rule.required() }),
+    defineField({ name: "appearanceDate", title: "Publication / appearance date", type: "date" }),
+    defineField({ name: "description", title: "Summary", type: "text", rows: 4 }),
+    defineField({ name: "externalUrl", title: "Original article / video URL", type: "url", validation: (rule) => rule.required() }),
+    defineField({ name: "coverImage", title: "Thumbnail (use only with permission)", type: "image", options: { hotspot: true } }),
+    statusField
+  ],
+  preview: { select: { title: "title", subtitle: "mediaOutlet", media: "coverImage" } }
+});
+
 const mentorshipProgramme = defineType({
   name: "mentorshipProgramme", title: "Mentorship Programmes", type: "document",
   fields: [
@@ -191,4 +217,4 @@ const mentorshipProgramme = defineType({
   ]
 });
 
-export const schemaTypes = [activity, event, video, gallery, publication, researchProject, award, profile, homepageFeature, teachingResource, mentorshipProgramme];
+export const schemaTypes = [activity, event, video, gallery, publication, researchProject, researchFocus, mediaAppearance, award, profile, homepageFeature, teachingResource, mentorshipProgramme];

@@ -63,6 +63,25 @@ export async function HomePage() {
         </div>
       </section>
 
+      {data.focusAreas.length > 0 ? (
+        <section className="bg-[#f7f6f1] py-20">
+          <div className="container">
+            <p className="eyebrow">Research highlights</p>
+            <h2 className="display mt-4 max-w-3xl text-4xl text-[#17372c] md:text-5xl">Questions that shape the work.</h2>
+            <div className="mt-12 grid gap-8 md:grid-cols-2">
+              {data.focusAreas.slice(0, 4).map((area, index) => (
+                <article key={area._id} className="border-t border-[#dfe3dc] pt-5">
+                  <p className="text-[10px] tracking-[.16em] text-[#9b8554]">0{index + 1}</p>
+                  <h3 className="display mt-4 text-2xl text-[#17372c]">{area.title}</h3>
+                  {area.summary ? <p className="mt-3 text-sm leading-7 text-[#68736c]">{area.summary}</p> : null}
+                </article>
+              ))}
+            </div>
+            <Link href="/research" className="mt-8 inline-flex items-center gap-2 text-xs font-semibold text-[#17372c]">Explore research <ArrowRight size={14}/></Link>
+          </div>
+        </section>
+      ) : null}
+
       {data.features.length > 0 ? (
         <section className="section-pad bg-[#17372c] text-white">
           <div className="container">
@@ -151,6 +170,26 @@ export async function HomePage() {
                   <p className="text-[10px] uppercase tracking-[.14em] text-[#8a7650]">{item.eventType || "Engagement"}{item.startDate ? " · " + item.startDate : ""}</p>
                   <h3 className="display mt-4 text-2xl text-[#17372c]">{item.title}</h3>
                   {item.role || item.venue ? <p className="mt-3 text-sm leading-7 text-[#68736c]">{item.role || item.venue}</p> : null}
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {data.awards.length > 0 ? (
+        <section className="bg-[#f7f6f1] py-20">
+          <div className="container">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div><p className="eyebrow">Recognition</p><h2 className="display mt-4 text-4xl text-[#17372c] md:text-5xl">Selected honours.</h2></div>
+              <Link href="/recognition" className="inline-flex items-center gap-2 text-xs font-semibold text-[#17372c]">All recognition <ArrowRight size={14}/></Link>
+            </div>
+            <div className="mt-10 grid gap-8 md:grid-cols-3">
+              {data.awards.map((award) => (
+                <article key={award._id} className="border-t border-[#dfe3dc] pt-5">
+                  <p className="text-[10px] uppercase tracking-[.14em] text-[#8a7650]">{award.awardingBody || "Recognition"}{award.awardDate ? " · " + award.awardDate : ""}</p>
+                  <h3 className="display mt-4 text-2xl text-[#17372c]">{award.title}</h3>
+                  {award.slug?.current ? <Link href={"/recognition/" + award.slug.current} className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#17372c]">View recognition <ArrowRight size={14}/></Link> : null}
                 </article>
               ))}
             </div>

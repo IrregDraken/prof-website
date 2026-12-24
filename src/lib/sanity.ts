@@ -29,6 +29,8 @@ export type PublishedItem = {
   authors?: string[];
   journalOrPublisher?: string;
   eventType?: string;
+  mediaOutlet?: string;
+  appearanceDate?: string;
   startDate?: string;
   awardDate?: string;
   awardingBody?: string;
@@ -88,9 +90,13 @@ export async function getMentorshipProgrammes(): Promise<MentorshipProgramme[]> 
   }
 }
 
+export type ResearchFocus = { _id: string; title: string; summary?: string; description?: string };
+
 export type HomepageData = {
   profile: HomepageProfile | null;
   features: HomepageFeature[];
+  focusAreas: ResearchFocus[];
+  awards: PublishedItem[];
   activities: PublishedItem[];
   publications: PublishedItem[];
   engagements: PublishedItem[];
@@ -106,12 +112,13 @@ export async function getPublishedItems(type: string): Promise<PublishedItem[]> 
     video: "recordedAt",
     gallery: "eventDate",
     researchProject: "startDate",
-    teachingResource: "year"
+    teachingResource: "year",
+    mediaAppearance: "appearanceDate"
   };
   const sortField = sortFields[type] ?? "_createdAt";
   try {
     return await sanityClient.fetch(
-      '*[_type == $type && status == "published"] | order(' + sortField + ' desc) { _id, title, slug, excerpt, summary, description, category, activityDate, eventDate, recordedAt, year, publicationType, authors, journalOrPublisher, eventType, startDate, awardDate, awardingBody, doi, externalUrl, venue, role, "resourceUrl": select(fullTextPublic == true => fullText.asset->url, publicDownload == true => resourceFile.asset->url), "imageUrl": coalesce(coverImage.asset->url, image.asset->url, thumbnail.asset->url), "imageAlt": coalesce(coverImage.alt, thumbnail.alt, title) }',
+      '*[_type == $type && status == "published"] | order(' + sortField + ' desc) { _id, title, slug, excerpt, summary, description, category, activityDate, eventDate, recordedAt, year, publicationType, authors, journalOrPublisher, eventType, mediaOutlet, appearanceDate, startDate, awardDate, awardingBody, doi, externalUrl, venue, role, "resourceUrl": select(fullTextPublic == true => fullText.asset->url, publicDownload == true => resourceFile.asset->url), "imageUrl": coalesce(coverImage.asset->url, image.asset->url, thumbnail.asset->url), "imageAlt": coalesce(coverImage.alt, thumbnail.alt, title) }',
       { type },
       { next: { revalidate: 60 } }
     );
@@ -155,11 +162,11 @@ export async function getPublishedItemBySlug(type: string, slug: string): Promis
 }
 
 export async function getHomepageData(): Promise<HomepageData> {
-  const empty: HomepageData = { profile: null, features: [], activities: [], publications: [], engagements: [] };
+  const empty: HomepageData = { profile: null, features: [], focusAreas: [], awards: [], activities: [], publications: [], engagements: [] };
   if (!isSanityConfigured) return empty;
 
   try {
-    const [profile, features, activities, publications, engagements] = await Promise.all([
+    const [profile, features, focusAreas, awards, activities, publications, engagements] = await Promise.all([
       sanityClient.fetch<HomepageProfile | null>(
         '*[_type == "profile"][0]{name, professionalTitle, shortBiography, fullBiography, qualifications, appointments, publicEmail, publicPhone, publicLocation, "portraitUrl": portrait.asset->url, portraitAlt}',
         {},
@@ -167,6 +174,16 @@ export async function getHomepageData(): Promise<HomepageData> {
       ),
       sanityClient.fetch<HomepageFeature[]>(
         '*[_type == "homepageFeature" && active == true] | order(priority asc)[0...3] { _id, title, summary, link, "imageUrl": image.asset->url }',
+        {},
+        { next: { revalidate: 60 } }
+      ),
+      sanityClient.fetch<ResearchFocus[]>(
+        '*[_type == "researchFocus" && status == "published"] | order(priority asc) { _id, title, summary, description }',
+        {},
+        { next: { revalidate: 60 } }
+      ),
+      sanityClient.fetch<PublishedItem[]>(
+        '*[_type == "award" && status == "published"] | order(awardDate desc)[0...3] { _id, title, slug, awardingBody, awardDate, description }',
         {},
         { next: { revalidate: 60 } }
       ),
@@ -190,6 +207,8 @@ export async function getHomepageData(): Promise<HomepageData> {
     return {
       profile,
       features: features ?? [],
+      focusAreas: focusAreas ?? [],
+      awards: awards ?? [],
       activities: activities ?? [],
       publications: publications ?? [],
       engagements: engagements ?? []

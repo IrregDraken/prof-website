@@ -20,7 +20,7 @@ The stack is a proposed implementation direction, not yet connected to productio
 
 ## Repository status
 
-The public site now reads the homepage profile, featured items, activities, publications and engagements from Sanity. Public archives have content-driven listing pages and slug-based detail routes. Sanity Studio supports image/file assets and a custom Mux direct-video uploader. Production service accounts and credentials still need to be connected.
+The public site now reads the homepage profile, featured items, activities, publications and engagements from Sanity. Public archives have content-driven listing pages and slug-based detail routes. The homepage includes CMS-managed research highlights and awards; media appearances and outreach activities have their own sections. Sanity Studio supports image/file assets and a custom Mux direct-video uploader. Contact delivery is wired to Resend but remains disabled until the owner configures the sender and recipient. Production service accounts and credentials still need to be connected.
 
 ## Development
 
