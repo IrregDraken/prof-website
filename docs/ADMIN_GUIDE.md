@@ -27,7 +27,7 @@ The professor is the primary owner and publisher. He can create, edit and publis
 
 ## Media handling status
 
-Sanity's built-in image and file fields support uploads into the Sanity asset library. The current video schema supports external video links and Mux playback IDs. Direct Mux upload workflow, upload progress, poster generation and Cloudinary transformations are not implemented yet. These require client-owned provider accounts and server-side signed upload integration.
+Sanity's built-in image and file fields support direct uploads into the Sanity asset library, including multi-image galleries and approved publication/teaching attachments. Treat Sanity assets as public once uploaded: do not place confidential CVs, private mentorship submissions or internal evidence files in this asset library. The public-download switch controls whether the website links to an asset; it does not make the underlying asset private. The video schema supports YouTube/Vimeo embeds and direct Mux uploads. The Studio custom input requests a signed Mux direct-upload URL from the server, shows transfer progress, polls processing status and saves the resulting public playback ID into the video draft. Mux credentials remain server-side. The upload endpoint checks the authenticated Sanity Studio user before issuing an upload URL. Configure and test this role check with the owner's actual Sanity project before production.
 
 Mentorship application files must use private storage and a protected application workflow. They must not be uploaded into public Sanity assets.
 
@@ -36,6 +36,7 @@ Mentorship application files must use private storage and a protected applicatio
 1. Create a Sanity organisation and project under the client's control.
 2. Add the professor as project owner.
 3. Configure `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`.
-4. Deploy the application and verify Studio authentication.
-5. Add optional manager accounts only if requested.
-6. Configure video provider and private application storage before enabling those upload flows.
+4. Add MUX_TOKEN_ID and MUX_TOKEN_SECRET to the deployment environment if direct video uploads are required.
+5. Deploy the application and verify Studio authentication and the video-upload permission check.
+6. Add optional manager accounts only if requested.
+7. Configure private application storage before enabling mentorship application uploads.

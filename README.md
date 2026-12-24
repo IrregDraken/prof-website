@@ -11,7 +11,7 @@ A content-managed hybrid academic and public leadership website. The owner can i
 - Next.js App Router + TypeScript
 - Tailwind CSS
 - Sanity Studio for structured content and editorial workflows
-- Cloudinary for image and document assets
+- Sanity asset library for images and approved public documents
 - Mux or an equivalent managed video platform for direct video uploads and streaming
 - Vercel for deployment
 - Resend for transactional email
@@ -20,11 +20,11 @@ The stack is a proposed implementation direction, not yet connected to productio
 
 ## Repository status
 
-Initial project setup. No production credentials, content imports, external service integrations or deployment configuration have been added yet.
+The public site now reads the homepage profile, featured items, activities, publications and engagements from Sanity. Public archives have content-driven listing pages and slug-based detail routes. Sanity Studio supports image/file assets and a custom Mux direct-video uploader. Production service accounts and credentials still need to be connected.
 
 ## Development
 
-The application scaffold and setup instructions will be added as implementation progresses. See `docs/` for the product specification, content model, audit notes and deployment plan.
+Run npm install, copy .env.example to .env.local, configure the client-owned Sanity project, then run npm run dev. See the docs folder for the product specification, content model, audit notes, admin guide and deployment plan.
 
 ## Security
 

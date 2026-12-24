@@ -41,3 +41,13 @@ button, input, textarea { font: inherit; }
   .container { width: min(100% - 36px, 1160px); }
   .section-pad { padding-block: 72px; }
 }
+
+.prose-professor { color: #59675f; font-size: 14px; line-height: 2; }
+.prose-professor > * + * { margin-top: 1.25rem; }
+.prose-professor h2, .prose-professor h3 { color: #17372c; font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.035em; line-height: 1.2; }
+.prose-professor h2 { font-size: 2rem; }
+.prose-professor h3 { font-size: 1.5rem; }
+.prose-professor a { color: #17372c; text-decoration: underline; text-underline-offset: 3px; }
+.prose-professor ul { list-style: disc; padding-left: 1.5rem; }
+.prose-professor ol { list-style: decimal; padding-left: 1.5rem; }
+.prose-professor blockquote { border-left: 2px solid #b59a61; padding-left: 1rem; color: #45574b; }

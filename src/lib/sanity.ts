@@ -9,7 +9,8 @@ export const sanityClient = createClient({
   projectId: projectId || "configure-project-id",
   dataset,
   apiVersion: "2025-02-19",
-  useCdn: true
+  useCdn: true,
+  token: process.env.SANITY_API_READ_TOKEN
 });
 
 export type PublishedItem = {
@@ -18,6 +19,7 @@ export type PublishedItem = {
   slug?: { current?: string };
   excerpt?: string;
   summary?: string;
+  description?: string | unknown[];
   category?: string;
   activityDate?: string;
   year?: number;
@@ -28,21 +30,131 @@ export type PublishedItem = {
   startDate?: string;
   awardDate?: string;
   awardingBody?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  externalUrl?: string;
+  resourceUrl?: string;
+  doi?: string;
+  venue?: string;
+  role?: string;
+};
+
+export type HomepageProfile = {
+  name?: string;
+  professionalTitle?: string;
+  shortBiography?: string;
+  portraitUrl?: string;
+  portraitAlt?: string;
+  fullBiography?: unknown[];
+  qualifications?: Array<{ qualification?: string; institution?: string; year?: number }>;
+  appointments?: Array<{ role?: string; institution?: string; startDate?: string; endDate?: string; description?: string }>;
+};
+
+export type HomepageFeature = {
+  _id: string;
+  title: string;
+  summary?: string;
+  link?: string;
+  imageUrl?: string;
+};
+
+export type HomepageData = {
+  profile: HomepageProfile | null;
+  features: HomepageFeature[];
+  activities: PublishedItem[];
+  publications: PublishedItem[];
+  engagements: PublishedItem[];
 };
 
 export async function getPublishedItems(type: string): Promise<PublishedItem[]> {
   if (!isSanityConfigured) return [];
   try {
     return await sanityClient.fetch(
-      `*[_type == $type && status == "published"] | order(coalesce(publishedAt, activityDate, startDate, _createdAt) desc) {
-        _id, title, slug, excerpt, summary, category, activityDate, year,
-        publicationType, authors, journalOrPublisher, eventType, startDate,
-        awardDate, awardingBody
-      }`,
+      '*[_type == $type && status == "published"] | order(coalesce(publishedAt, activityDate, startDate, awardDate, _createdAt) desc) { _id, title, slug, excerpt, summary, description, category, activityDate, year, publicationType, authors, journalOrPublisher, eventType, startDate, awardDate, awardingBody, doi, externalUrl, "resourceUrl": select(fullTextPublic == true => fullText.asset->url, publicDownload == true => resourceFile.asset->url), "imageUrl": coalesce(coverImage.asset->url, image.asset->url, thumbnail.asset->url), "imageAlt": coalesce(coverImage.alt, thumbnail.alt, title) }',
       { type },
       { next: { revalidate: 60 } }
     );
-  } catch {
+  } catch (error) {
+    console.error("Unable to load published content: " + type, error);
     return [];
+  }
+}
+
+
+export type DetailedItem = PublishedItem & {
+  body?: unknown[];
+  abstract?: string;
+  volume?: string;
+  issue?: string;
+  pages?: string;
+  isbn?: string;
+  keywords?: string[];
+  location?: string;
+  venue?: string;
+  role?: string;
+  endDate?: string;
+  sourceType?: string;
+  muxPlaybackId?: string;
+  videoUrl?: string;
+  photos?: Array<{ url?: string; alt?: string; caption?: string }>;
+};
+
+export async function getPublishedItemBySlug(type: string, slug: string): Promise<DetailedItem | null> {
+  if (!isSanityConfigured) return null;
+  try {
+    return await sanityClient.fetch(
+      '*[_type == $type && slug.current == $slug && status == "published"][0] { _id, title, slug, excerpt, summary, description, body, category, activityDate, startDate, endDate, location, venue, role, year, publicationType, authors, journalOrPublisher, volume, issue, pages, doi, isbn, abstract, keywords, externalUrl, videoUrl, sourceType, muxPlaybackId, "resourceUrl": select(fullTextPublic == true => fullText.asset->url, publicDownload == true => resourceFile.asset->url), "imageUrl": coalesce(coverImage.asset->url, image.asset->url, thumbnail.asset->url, coverImage.asset->url), "imageAlt": coalesce(coverImage.alt, thumbnail.alt, title), "photos": photos[]{ "url": asset->url, alt, caption } }',
+      { type, slug },
+      { next: { revalidate: 60 } }
+    );
+  } catch (error) {
+    console.error("Unable to load published item", error);
+    return null;
+  }
+}
+
+export async function getHomepageData(): Promise<HomepageData> {
+  const empty: HomepageData = { profile: null, features: [], activities: [], publications: [], engagements: [] };
+  if (!isSanityConfigured) return empty;
+
+  try {
+    const [profile, features, activities, publications, engagements] = await Promise.all([
+      sanityClient.fetch<HomepageProfile | null>(
+        '*[_type == "profile"][0]{name, professionalTitle, shortBiography, fullBiography, qualifications, appointments, "portraitUrl": portrait.asset->url, portraitAlt}',
+        {},
+        { next: { revalidate: 60 } }
+      ),
+      sanityClient.fetch<HomepageFeature[]>(
+        '*[_type == "homepageFeature" && active == true] | order(priority asc)[0...3] { _id, title, summary, link, "imageUrl": image.asset->url }',
+        {},
+        { next: { revalidate: 60 } }
+      ),
+      sanityClient.fetch<PublishedItem[]>(
+        '*[_type == "activity" && status == "published"] | order(coalesce(publishedAt, activityDate, _createdAt) desc)[0...3] { _id, title, slug, excerpt, category, activityDate, "imageUrl": coverImage.asset->url, "imageAlt": coverImage.alt }',
+        {},
+        { next: { revalidate: 60 } }
+      ),
+      sanityClient.fetch<PublishedItem[]>(
+        '*[_type == "publication" && status == "published"] | order(year desc)[0...3] { _id, title, slug, publicationType, year, authors, journalOrPublisher, doi }',
+        {},
+        { next: { revalidate: 60 } }
+      ),
+      sanityClient.fetch<PublishedItem[]>(
+        '*[_type == "engagement" && status == "published"] | order(startDate desc)[0...3] { _id, title, slug, eventType, startDate, venue, role }',
+        {},
+        { next: { revalidate: 60 } }
+      )
+    ]);
+
+    return {
+      profile,
+      features: features ?? [],
+      activities: activities ?? [],
+      publications: publications ?? [],
+      engagements: engagements ?? []
+    };
+  } catch (error) {
+    console.error("Unable to load homepage content", error);
+    return empty;
   }
 }

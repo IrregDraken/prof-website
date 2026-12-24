@@ -1,3 +1,4 @@
+import { MuxUploadInput } from "../components/mux-upload-input";
 import { defineField, defineType } from "sanity";
 
 const statusField = defineField({
@@ -61,7 +62,7 @@ const video = defineType({
     defineField({ name: "description", title: "Description", type: "text", rows: 4 }),
     defineField({ name: "sourceType", title: "Video source", type: "string", initialValue: "embed", options: { list: [{ title: "YouTube / Vimeo link", value: "embed" }, { title: "Mux hosted video", value: "mux" }] }, validation: (rule) => rule.required() }),
     defineField({ name: "externalUrl", title: "Video URL", type: "url", hidden: ({ document }) => document?.sourceType !== "embed" }),
-    defineField({ name: "muxPlaybackId", title: "Mux playback ID", type: "string", hidden: ({ document }) => document?.sourceType !== "mux" }),
+    defineField({ name: "muxPlaybackId", title: "Mux video upload", type: "string", hidden: ({ document }) => document?.sourceType !== "mux", components: { input: MuxUploadInput } }),
     defineField({ name: "thumbnail", title: "Thumbnail", type: "image", options: { hotspot: true } }),
     defineField({ name: "recordedAt", title: "Recording date", type: "date" }),
     defineField({ name: "category", title: "Category", type: "string", options: { list: ["Interview", "Lecture", "Conference", "Documentary", "News", "Other"] } }), statusField
@@ -97,7 +98,8 @@ const publication = defineType({
     defineField({ name: "abstract", title: "Abstract", type: "text", rows: 6 }),
     defineField({ name: "keywords", title: "Keywords", type: "array", of: [{ type: "string" }] }),
     defineField({ name: "landingPage", title: "Publisher / external page", type: "url" }),
-    defineField({ name: "fullText", title: "Full-text file (only if authorised)", type: "file" }),
+    defineField({ name: "fullText", title: "Public full-text file (upload only after public-release approval)", type: "file" }),
+    defineField({ name: "fullTextPublic", title: "Allow public download", type: "boolean", initialValue: false }),
     defineField({ name: "featured", title: "Featured publication", type: "boolean", initialValue: false }), statusField
   ],
   preview: { select: { title: "title", subtitle: "year" } }
@@ -124,11 +126,12 @@ const award = defineType({
   name: "award", title: "Awards & Recognition", type: "document",
   fields: [
     defineField({ name: "title", title: "Award / recognition title", type: "string", validation: (rule) => rule.required() }),
+    defineField({ name: "slug", title: "URL slug", type: "slug", options: { source: "title" }, validation: (rule) => rule.required() }),
     defineField({ name: "awardingBody", title: "Awarding institution", type: "string", validation: (rule) => rule.required() }),
     defineField({ name: "awardDate", title: "Date awarded", type: "date" }),
     defineField({ name: "description", title: "Description", type: "text", rows: 4 }),
     defineField({ name: "evidenceUrl", title: "Verification / evidence link", type: "url" }),
-    defineField({ name: "evidenceFile", title: "Evidence document (private editorial record)", type: "file" }), statusField
+    statusField
   ]
 });
 
@@ -167,7 +170,8 @@ const teachingResource = defineType({
     defineField({ name: "courseCode", title: "Course code", type: "string" }),
     defineField({ name: "level", title: "Academic level", type: "string" }),
     defineField({ name: "description", title: "Description", type: "text", rows: 4 }),
-    defineField({ name: "resourceFile", title: "Downloadable resource (only if approved for public access)", type: "file" }),
+    defineField({ name: "resourceFile", title: "Public downloadable resource (upload only after approval)", type: "file" }),
+    defineField({ name: "publicDownload", title: "Allow public download", type: "boolean", initialValue: false }),
     defineField({ name: "year", title: "Academic year", type: "number" }),
     statusField
   ]

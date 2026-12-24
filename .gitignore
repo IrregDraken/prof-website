@@ -10,3 +10,6 @@ build/
 .DS_Store
 *.log
 coverage/
+
+# TypeScript incremental build cache
+*.tsbuildinfo

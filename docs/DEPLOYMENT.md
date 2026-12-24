@@ -5,7 +5,7 @@
 - Next.js application: Vercel project owned by the client.
 - Domain: profmmom.org, controlled by the client.
 - CMS: Sanity organisation/project owned by the client.
-- Image assets: Cloudinary account owned by the client.
+- Images and public documents: Sanity asset library, under the client-owned project.
 - Video: Mux (or approved alternative) account owned by the client.
 - Email notifications: Resend domain/account owned by the client.
 
@@ -20,10 +20,6 @@ NEXT_PUBLIC_SANITY_PROJECT_ID=
 NEXT_PUBLIC_SANITY_DATASET=production
 SANITY_API_READ_TOKEN=
 SANITY_API_WRITE_TOKEN=
-
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
 
 MUX_TOKEN_ID=
 MUX_TOKEN_SECRET=

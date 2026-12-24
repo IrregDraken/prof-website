@@ -7,6 +7,11 @@ export function SiteFooter() {
         <div>
           <Link href="/" className="display text-2xl">Prince Chinedu Mmom</Link>
           <p className="mt-2 text-xs text-[#b6c5bb]">Academic · Researcher · Public Leader</p>
+          <nav className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#d0d9d2]" aria-label="Footer navigation">
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/contact">Contact</Link>
+            <Link href="/admin">Admin</Link>
+          </nav>
         </div>
         <div className="text-xs leading-6 text-[#b6c5bb] md:text-right">
           <p>© {new Date().getFullYear()} Professor Prince Chinedu Mmom.</p>

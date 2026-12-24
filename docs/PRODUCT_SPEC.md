@@ -95,7 +95,7 @@ The owner can publish directly. Draft and scheduled states are available. Option
 
 - Next.js App Router + TypeScript + Tailwind CSS
 - Sanity Studio for content management and roles
-- Cloudinary for image/media assets
+- Sanity asset library for images and approved public documents
 - Mux or equivalent managed video platform for direct video uploads and streaming
 - Vercel for hosting
 - Resend for transactional notifications
