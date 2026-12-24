@@ -2,9 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PortableText } from "@portabletext/react";
-import { MuxVideoPlayer } from "@/components/mux-video-player";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { getPublishedItemBySlug } from "@/lib/sanity";
+import { MuxVideoPlayer } from "@/components/mux-video-player";
 
 type Props = { type: string; slug: string };
 
@@ -45,6 +45,8 @@ export async function ContentDetail({ type, slug }: Props) {
           <h1 className="display mt-5 max-w-4xl text-4xl leading-[1.08] text-[#17372c] md:text-6xl">{item.title}</h1>
           <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#758078]">
             {item.activityDate ? <span>{item.activityDate}</span> : null}
+            {item.eventDate ? <span>{item.eventDate}</span> : null}
+            {item.recordedAt ? <span>{item.recordedAt}</span> : null}
             {item.startDate ? <span>{item.startDate}{item.endDate ? " – " + item.endDate : ""}</span> : null}
             {item.year ? <span>{item.year}</span> : null}
             {item.venue || item.location ? <span>{item.venue || item.location}</span> : null}
@@ -69,6 +71,9 @@ export async function ContentDetail({ type, slug }: Props) {
           <div className="relative mb-12 aspect-video overflow-hidden bg-black">
             <iframe src={embedUrl} title={item.title || "Video"} className="absolute inset-0 h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
           </div>
+        ) : null}
+        {type === "video" && !embedUrl && item.sourceType !== "mux" && item.externalUrl ? (
+          <a href={item.externalUrl} target="_blank" rel="noreferrer" className="mb-10 inline-flex items-center gap-2 text-xs font-semibold text-[#17372c]">Watch original video <ArrowUpRight size={14}/></a>
         ) : null}
 
         {type === "publication" ? (

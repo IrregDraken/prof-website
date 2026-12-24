@@ -22,6 +22,8 @@ export type PublishedItem = {
   description?: string | unknown[];
   category?: string;
   activityDate?: string;
+  eventDate?: string;
+  recordedAt?: string;
   year?: number;
   publicationType?: string;
   authors?: string[];
@@ -45,6 +47,9 @@ export type HomepageProfile = {
   shortBiography?: string;
   portraitUrl?: string;
   portraitAlt?: string;
+  publicEmail?: string;
+  publicPhone?: string;
+  publicLocation?: string;
   fullBiography?: unknown[];
   qualifications?: Array<{ qualification?: string; institution?: string; year?: number }>;
   appointments?: Array<{ role?: string; institution?: string; startDate?: string; endDate?: string; description?: string }>;
@@ -58,6 +63,31 @@ export type HomepageFeature = {
   imageUrl?: string;
 };
 
+export type MentorshipProgramme = {
+  _id: string;
+  title: string;
+  description?: unknown[];
+  eligibility?: string;
+  applicationInstructions?: string;
+  opensAt?: string;
+  closesAt?: string;
+  applicationsOpen?: boolean;
+};
+
+export async function getMentorshipProgrammes(): Promise<MentorshipProgramme[]> {
+  if (!isSanityConfigured) return [];
+  try {
+    return await sanityClient.fetch(
+      '*[_type == "mentorshipProgramme" && status == "published"] | order(opensAt desc) { _id, title, description, eligibility, applicationInstructions, opensAt, closesAt, applicationsOpen }',
+      {},
+      { next: { revalidate: 60 } }
+    );
+  } catch (error) {
+    console.error("Unable to load mentorship programmes", error);
+    return [];
+  }
+}
+
 export type HomepageData = {
   profile: HomepageProfile | null;
   features: HomepageFeature[];
@@ -68,9 +98,20 @@ export type HomepageData = {
 
 export async function getPublishedItems(type: string): Promise<PublishedItem[]> {
   if (!isSanityConfigured) return [];
+  const sortFields: Record<string, string> = {
+    activity: "coalesce(publishedAt, activityDate, _createdAt)",
+    engagement: "startDate",
+    publication: "year",
+    award: "awardDate",
+    video: "recordedAt",
+    gallery: "eventDate",
+    researchProject: "startDate",
+    teachingResource: "year"
+  };
+  const sortField = sortFields[type] ?? "_createdAt";
   try {
     return await sanityClient.fetch(
-      '*[_type == $type && status == "published"] | order(coalesce(publishedAt, activityDate, startDate, awardDate, _createdAt) desc) { _id, title, slug, excerpt, summary, description, category, activityDate, year, publicationType, authors, journalOrPublisher, eventType, startDate, awardDate, awardingBody, doi, externalUrl, "resourceUrl": select(fullTextPublic == true => fullText.asset->url, publicDownload == true => resourceFile.asset->url), "imageUrl": coalesce(coverImage.asset->url, image.asset->url, thumbnail.asset->url), "imageAlt": coalesce(coverImage.alt, thumbnail.alt, title) }',
+      '*[_type == $type && status == "published"] | order(' + sortField + ' desc) { _id, title, slug, excerpt, summary, description, category, activityDate, eventDate, recordedAt, year, publicationType, authors, journalOrPublisher, eventType, startDate, awardDate, awardingBody, doi, externalUrl, venue, role, "resourceUrl": select(fullTextPublic == true => fullText.asset->url, publicDownload == true => resourceFile.asset->url), "imageUrl": coalesce(coverImage.asset->url, image.asset->url, thumbnail.asset->url), "imageAlt": coalesce(coverImage.alt, thumbnail.alt, title) }',
       { type },
       { next: { revalidate: 60 } }
     );
@@ -103,7 +144,7 @@ export async function getPublishedItemBySlug(type: string, slug: string): Promis
   if (!isSanityConfigured) return null;
   try {
     return await sanityClient.fetch(
-      '*[_type == $type && slug.current == $slug && status == "published"][0] { _id, title, slug, excerpt, summary, description, body, category, activityDate, startDate, endDate, location, venue, role, year, publicationType, authors, journalOrPublisher, volume, issue, pages, doi, isbn, abstract, keywords, externalUrl, videoUrl, sourceType, muxPlaybackId, "resourceUrl": select(fullTextPublic == true => fullText.asset->url, publicDownload == true => resourceFile.asset->url), "imageUrl": coalesce(coverImage.asset->url, image.asset->url, thumbnail.asset->url, coverImage.asset->url), "imageAlt": coalesce(coverImage.alt, thumbnail.alt, title), "photos": photos[]{ "url": asset->url, alt, caption } }',
+      '*[_type == $type && slug.current == $slug && status == "published"][0] { _id, title, slug, excerpt, summary, description, body, category, activityDate, eventDate, recordedAt, startDate, endDate, location, venue, role, year, publicationType, authors, journalOrPublisher, volume, issue, pages, doi, isbn, abstract, keywords, externalUrl, videoUrl, sourceType, muxPlaybackId, "resourceUrl": select(fullTextPublic == true => fullText.asset->url, publicDownload == true => resourceFile.asset->url), "imageUrl": coalesce(coverImage.asset->url, image.asset->url, thumbnail.asset->url, coverImage.asset->url), "imageAlt": coalesce(coverImage.alt, thumbnail.alt, title), "photos": photos[]{ "url": asset->url, alt, caption } }',
       { type, slug },
       { next: { revalidate: 60 } }
     );
@@ -120,7 +161,7 @@ export async function getHomepageData(): Promise<HomepageData> {
   try {
     const [profile, features, activities, publications, engagements] = await Promise.all([
       sanityClient.fetch<HomepageProfile | null>(
-        '*[_type == "profile"][0]{name, professionalTitle, shortBiography, fullBiography, qualifications, appointments, "portraitUrl": portrait.asset->url, portraitAlt}',
+        '*[_type == "profile"][0]{name, professionalTitle, shortBiography, fullBiography, qualifications, appointments, publicEmail, publicPhone, publicLocation, "portraitUrl": portrait.asset->url, portraitAlt}',
         {},
         { next: { revalidate: 60 } }
       ),

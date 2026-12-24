@@ -50,6 +50,8 @@ export async function ContentIndex({ type, title, eyebrow, description, emptyMes
                   {item.category || item.publicationType || item.eventType || "Published"}
                   {item.year ? <span>{item.year}</span> : null}
                   {item.activityDate ? <span>{item.activityDate}</span> : null}
+                  {item.eventDate ? <span>{item.eventDate}</span> : null}
+                  {item.recordedAt ? <span>{item.recordedAt}</span> : null}
                   {item.startDate ? <span>{item.startDate}</span> : null}
                 </div>
                 <h2 className="display mt-4 text-2xl leading-snug text-[#17372c]">{item.title}</h2>
